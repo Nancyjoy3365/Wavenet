@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WaveNet — Internet That Reaches You</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:       #0A0F1E;
+      --navy-mid:   #1A2540;
+      --navy-card:  #111827;
+      --cyan:       #00E5FF;
+      --cyan-dim:   rgba(0,229,255,0.12);
+      --cyan-glow:  rgba(0,229,255,0.35);
+      --coral:      #FF6B35;
+      --white:      #F0F4FF;
+      --muted:      rgba(240,244,255,0.55);
+      --border:     rgba(0,229,255,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--navy);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 5%;
+      background: rgba(10,15,30,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.4rem;
+      letter-spacing: -0.5px;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-logo span { color: var(--cyan); }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--cyan); }
+
+    .btn-nav {
+      background: var(-- rgb(164, 219, 226));
+      color: #f8efef;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 6px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn-nav:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 120px 5% 80px;
+    }
+
+    /* Signal ripple — the signature element */
+    .ripple-bg {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 900px; height: 900px;
+      pointer-events: none;
+    }
+
+    .ripple-ring {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1.5px solid var(--cyan);
+      animation: ripple-out 4s ease-out infinite;
+      opacity: 0;
+    }
+
+    .ripple-ring:nth-child(1) { width: 200px; height: 200px; animation-delay: 0s; }
+    .ripple-ring:nth-child(2) { width: 400px; height: 400px; animation-delay: 0.9s; }
+    .ripple-ring:nth-child(3) { width: 620px; height: 620px; animation-delay: 1.8s; }
+    .ripple-ring:nth-child(4) { width: 860px; height: 860px; animation-delay: 2.7s; }
+
+    @keyframes ripple-out {
+      0%   { opacity: 0.6; transform: translate(-50%, -50%) scale(0.6); }
+      100% { opacity: 0;   transform: translate(-50%, -50%) scale(1);   }
+    }
+
+    .ripple-core {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px; height: 14px;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 0 6px rgba(0,229,255,0.18), 0 0 40px var(--cyan-glow);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ripple-ring { animation: none; opacity: 0.15; }
+    }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      max-width: 720px;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--cyan-dim);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--cyan);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .eyebrow-dot {
+      width: 6px; height: 6px;
+      background: var(--cyan);
+      border-radius: 50%;
+      animation: blink 1.4s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; } 50% { opacity: 0.25; }
+    }
+
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 .accent { color: var(--cyan); }
+    .hero h1 .warm   { color: var(--coral); }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 44px;
+      line-height: 1.75;
+    }
+
+    .hero-cta {
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px; flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: var(--cyan);
+      color: var(--navy);
+      border: none;
+      padding: 16px 36px;
+      border-radius: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 0 32px rgba(0,229,255,0.25);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 0 48px rgba(0,229,255,0.4);
+    }
+
+    .btn-ghost {
+      display: inline-block;
+      color: var(--white);
+      border: 1.5px solid rgba(240,244,255,0.2);
+      padding: 15px 34px;
+      border-radius: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      background: var(--navy-mid);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 5%;
+      display: flex; justify-content: center; gap: 0;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      flex: 1; min-width: 160px; max-width: 240px;
+      text-align: center;
+      padding: 0 32px;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--cyan);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 96px 5%; }
+
+    .section-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1.15;
+      margin-bottom: 18px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.75;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how-wrap {
+      max-width: 1100px; margin: 0 auto;
+    }
+
+    .how-header { margin-bottom: 64px; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .step {
+      background: var(--navy-card);
+      padding: 44px 36px;
+      position: relative;
+    }
+
+    .step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--cyan);
+      letter-spacing: 2px;
+      margin-bottom: 24px;
+      display: block;
+    }
+
+    .step-icon {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .step h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+    }
+
+    .step p { font-size: 0.9rem; color: var(--muted); line-height: 1.65; }
+
+    /* ── PLANS ── */
+    .plans-section { background: var(--navy-mid); }
+
+    .plans-wrap { max-width: 1100px; margin: 0 auto; }
+
+    .plans-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 56px; flex-wrap: wrap; gap: 24px;
+    }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .plan-card {
+      background: var(--navy-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 32px;
+      position: relative;
+      transition: border-color 0.25s, transform 0.2s;
+    }
+
+    .plan-card:hover { border-color: var(--cyan-glow); transform: translateY(-4px); }
+
+    .plan-card.featured {
+      border-color: var(--cyan);
+      background: linear-gradient(160deg, rgba(0,229,255,0.06) 0%, var(--navy-card) 60%);
+    }
+
+    .plan-badge {
+      position: absolute; top: -12px; left: 32px;
+      background: var(--cyan);
+      color: var(--navy);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 100px;
+    }
+
+    .plan-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .plan-speed {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .plan-speed span {
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .plan-price {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin: 20px 0 28px;
+    }
+
+    .plan-price small {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .plan-features {
+      list-style: none;
+      margin-bottom: 36px;
+    }
+
+    .plan-features li {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .plan-features li:last-child { border-bottom: none; }
+
+    .plan-features li::before {
+      content: "✓";
+      color: var(--cyan);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .btn-plan {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 14px;
+      border-radius: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      color: var(--white);
+      transition: all 0.2s;
+    }
+
+    .btn-plan:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .plan-card.featured .btn-plan {
+      background: var(--cyan);
+      color: var(--navy);
+      border-color: var(--cyan);
+    }
+
+    .plan-card.featured .btn-plan:hover { opacity: 0.88; }
+
+    /* ── COVERAGE MAP PLACEHOLDER ── */
+    .coverage-section { overflow: hidden; }
+
+    .coverage-wrap {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: center;
+    }
+
+    .coverage-visual {
+      position: relative;
+      height: 440px;
+      background: var(--navy-mid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Animated coverage dots */
+    .coverage-grid {
+      position: absolute; inset: 0;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      gap: 2px;
+      padding: 20px;
+    }
+
+    .c-dot {
+      border-radius: 50%;
+      width: 8px; height: 8px;
+      justify-self: center; align-self: center;
+      animation: dot-pulse var(--d, 3s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    @keyframes dot-pulse {
+      0%, 100% { opacity: 0.15; transform: scale(0.9); }
+      50%       { opacity: 1;    transform: scale(1.3); }
+    }
+
+    .c-dot.active { background: var(--cyan); }
+    .c-dot.semi   { background: var(--coral); }
+    .c-dot.dim    { background: rgba(240,244,255,0.2); }
+
+    .coverage-label {
+      position: absolute; bottom: 20px; left: 20px; right: 20px;
+      display: flex; gap: 20px; flex-wrap: wrap;
+    }
+
+    .cov-legend {
+      display: flex; align-items: center; gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .cov-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+
+    .cov-dot.a { background: var(--cyan); }
+    .cov-dot.b { background: var(--coral); }
+    .cov-dot.c { background: rgba(240,244,255,0.2); }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials-section {
+      background: var(--navy-mid);
+    }
+
+    .testimonials-wrap { max-width: 1100px; margin: 0 auto; }
+
+    .testimonials-header { margin-bottom: 56px; }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .tcard {
+      background: var(--navy-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 30px;
+      transition: border-color 0.2s;
+    }
+
+    .tcard:hover { border-color: rgba(0,229,255,0.3); }
+
+    .tcard-quote {
+      font-size: 0.95rem;
+      color: var(--white);
+      line-height: 1.75;
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .tcard-quote::before {
+      content: '"';
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 4rem;
+      color: var(--cyan-dim);
+      position: absolute;
+      top: -16px; left: -8px;
+      line-height: 1;
+    }
+
+    .tcard-author {
+      display: flex; align-items: center; gap: 14px;
+    }
+
+    .tcard-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .tcard-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 2px;
+    }
+
+    .tcard-role { font-size: 0.78rem; color: var(--muted); }
+
+    /* ── CONTACT ── */
+    .contact-section {
+      background: var(--navy);
+    }
+
+    .contact-wrap {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: start;
+    }
+
+    .contact-info h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    .contact-info p {
+      color: var(--muted);
+      line-height: 1.75;
+      margin-bottom: 36px;
+    }
+
+    .contact-detail {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    .contact-icon {
+      width: 40px; height: 40px;
+      background: var(--cyan-dim);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .contact-form {
+      background: var(--navy-mid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 44px 40px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--navy-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    .form-group textarea { resize: vertical; min-height: 100px; }
+
+    .form-group select option { background: var(--navy-card); }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--cyan);
+      color: var(--navy);
+      border: none;
+      padding: 16px;
+      border-radius: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn-submit:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--navy-mid);
+      border-top: 1px solid var(--border);
+      padding: 64px 5% 40px;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 48px;
+      max-width: 1100px; margin: 0 auto 48px;
+    }
+
+    .footer-brand p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.7;
+      margin-top: 14px;
+      max-width: 260px;
+    }
+
+    .footer-col h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .footer-col ul { list-style: none; }
+
+    .footer-col ul li { margin-bottom: 12px; }
+
+    .footer-col ul li a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.9rem;
+      opacity: 0.75;
+      transition: opacity 0.2s, color 0.2s;
+    }
+
+    .footer-col ul li a:hover { opacity: 1; color: var(--cyan); }
+
+    .footer-bottom {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .footer-bottom-links { display: flex; gap: 24px; }
+    .footer-bottom-links a { color: var(--muted); text-decoration: none; }
+    .footer-bottom-links a:hover { color: var(--cyan); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+
+      .stats-bar { gap: 24px; padding: 40px 5%; }
+      .stat-item { border-right: none; border-bottom: 1px solid var(--border); padding: 20px 0; }
+      .stat-item:last-child { border-bottom: none; }
+
+      .coverage-wrap,
+      .contact-wrap { grid-template-columns: 1fr; gap: 48px; }
+
+      .coverage-visual { order: -1; height: 300px; }
+
+      .footer-top { grid-template-columns: 1fr 1fr; }
+
+      .form-row { grid-template-columns: 1fr; }
+
+      .contact-form { padding: 32px 24px; }
+    }
+
+    @media (max-width: 480px) {
+      .footer-top { grid-template-columns: 1fr; }
+      .plans-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">Wave<span>Net</span></a>
+    <ul class="nav-links">
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#plans">Plans</a></li>
+      <li><a href="#coverage">Coverage</a></li>
+      <li><a href="#contact" class="btn-nav">Get Connected</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="ripple-bg" aria-hidden="true">
+      <div class="ripple-ring"></div>
+      <div class="ripple-ring"></div>
+      <div class="ripple-ring"></div>
+      <div class="ripple-ring"></div>
+      <div class="ripple-core"></div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot"></span>
+        Now serving 47 zones across the region
+      </div>
+      <h1>
+        Internet that<br/>
+        <span class="accent">reaches you,</span><br/>
+        wherever you <span class="warm">are.</span>
+      </h1>
+      <p class="hero-sub">
+        WaveNet distributes high-speed WiFi to homes, businesses, and communities where connectivity has always been an afterthought. Reliable. Affordable. Built for real life.
+      </p>
+      <div class="hero-cta">
+        <a href="#plans" class="btn-primary">See Our Plans</a>
+        <a href="#coverage" class="btn-ghost">Check Coverage</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-number">50K+</div>
+      <div class="stat-label">Active Users</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">99.4%</div>
+      <div class="stat-label">Uptime SLA</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">47</div>
+      <div class="stat-label">Coverage Zones</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">&lt;24h</div>
+      <div class="stat-label">Installation Time</div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="how-wrap">
+      <div class="how-header">
+        <div class="section-eyebrow">How It Works</div>
+        <h2 class="section-title">Connected in four steps.<br/>No jargon, no delays.</h2>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">STEP 01</span>
+          <span class="step-icon">📍</span>
+          <h3>Check Your Zone</h3>
+          <p>Enter your location or contact us to confirm we serve your area. Coverage is expanding every month.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">STEP 02</span>
+          <span class="step-icon">📦</span>
+          <h3>Pick a Plan</h3>
+          <p>Choose the speed and data limit that fits your household or business — no hidden fees, ever.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">STEP 03</span>
+          <span class="step-icon">🔧</span>
+          <h3>We Install It</h3>
+          <p>Our technician arrives within 24 hours, mounts your receiver, and sets everything up. You don't touch a cable.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">STEP 04</span>
+          <span class="step-icon">🚀</span>
+          <h3>Go Online</h3>
+          <p>Start browsing, streaming, and video calling the same day. Our support team is reachable around the clock.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANS -->
+  <section id="plans" class="plans-section">
+    <div class="plans-wrap">
+      <div class="plans-header">
+        <div>
+          <div class="section-eyebrow">Pricing</div>
+          <h2 class="section-title">One price.<br/>No bill surprises.</h2>
+        </div>
+        <p class="section-sub" style="max-width:320px;">All plans include free installation, a router, and 24/7 support. Cancel any month.</p>
+      </div>
+
+      <div class="plans-grid">
+        <!-- Basic -->
+        <div class="plan-card">
+          <div class="plan-name">Starter</div>
+          <div class="plan-speed">10 <span>Mbps</span></div>
+          <div class="plan-price">KES 1,500 <small>/ month</small></div>
+          <ul class="plan-features">
+            <li>10 Mbps download</li>
+            <li>5 Mbps upload</li>
+            <li>Unlimited data</li>
+            <li>Up to 3 devices</li>
+            <li>Email support</li>
+          </ul>
+          <a href="#contact" class="btn-plan">Get Started</a>
+        </div>
+
+        <!-- Home -->
+        <div class="plan-card featured">
+          <div class="plan-badge">Most Popular</div>
+          <div class="plan-name">Home</div>
+          <div class="plan-speed">30 <span>Mbps</span></div>
+          <div class="plan-price">KES 3,000 <small>/ month</small></div>
+          <ul class="plan-features">
+            <li>30 Mbps download</li>
+            <li>15 Mbps upload</li>
+            <li>Unlimited data</li>
+            <li>Up to 10 devices</li>
+            <li>Priority support 24/7</li>
+            <li>Free router included</li>
+          </ul>
+          <a href="#contact" class="btn-plan">Get Started</a>
+        </div>
+
+        <!-- Business -->
+        <div class="plan-card">
+          <div class="plan-name">Business</div>
+          <div class="plan-speed">100 <span>Mbps</span></div>
+          <div class="plan-price">KES 7,500 <small>/ month</small></div>
+          <ul class="plan-features">
+            <li>100 Mbps download</li>
+            <li>50 Mbps upload</li>
+            <li>Unlimited data</li>
+            <li>Unlimited devices</li>
+            <li>Dedicated account manager</li>
+            <li>Static IP available</li>
+          </ul>
+          <a href="#contact" class="btn-plan">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COVERAGE -->
+  <section id="coverage" class="coverage-section">
+    <div class="coverage-wrap">
+      <div>
+        <div class="section-eyebrow">Coverage</div>
+        <h2 class="section-title">We're live across 47 zones and growing fast.</h2>
+        <p class="section-sub" style="margin-bottom:28px;">
+          From dense urban estates to peri-urban neighbourhoods, WaveNet's point-to-multipoint network reaches where fibre never has. New towers go live monthly.
+        </p>
+        <p class="section-sub">
+          Don't see your area yet? Register your interest and we'll notify you the day your zone goes live — usually within 60 days.
+        </p>
+        <br/>
+        <a href="#contact" class="btn-primary" style="display:inline-block; margin-top:8px;">Register Interest</a>
+      </div>
+
+      <div class="coverage-visual" aria-label="Coverage map visualization">
+        <div class="coverage-grid" id="coverageGrid"></div>
+        <div class="coverage-label">
+          <span class="cov-legend"><span class="cov-dot a"></span>Active</span>
+          <span class="cov-legend"><span class="cov-dot b"></span>Coming soon</span>
+          <span class="cov-legend"><span class="cov-dot c"></span>Planned</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials-section">
+    <div class="testimonials-wrap">
+      <div class="testimonials-header">
+        <div class="section-eyebrow">Customers</div>
+        <h2 class="section-title">Real people. Real connection.</h2>
+      </div>
+      <div class="testimonials-grid">
+        <div class="tcard">
+          <p class="tcard-quote">We used to lose signal every evening during peak hours. WaveNet installed in one morning and we've had zero outages in four months. My kids can finally do homework online without fighting over data.</p>
+          <div class="tcard-author">
+            <div class="tcard-avatar" style="background:linear-gradient(135deg,#00E5FF,#0A6AFF)">AM</div>
+            <div>
+              <div class="tcard-name">Amina M.</div>
+              <div class="tcard-role">Homeowner, Ruaka</div>
+            </div>
+          </div>
+        </div>
+        <div class="tcard">
+          <p class="tcard-quote">Running a small shop with M-Pesa and stock systems means I need reliable internet, not promises. WaveNet has been the most consistent provider I've used — and their support actually picks up the phone.</p>
+          <div class="tcard-author">
+            <div class="tcard-avatar" style="background:linear-gradient(135deg,#FF6B35,#FFB347)">JK</div>
+            <div>
+              <div class="tcard-name">James K.</div>
+              <div class="tcard-role">Retail Business Owner, Kikuyu</div>
+            </div>
+          </div>
+        </div>
+        <div class="tcard">
+          <p class="tcard-quote">I manage 32 units in a residential estate. Providing wifi as an amenity used to be a headache — different modems, different bills, constant complaints. WaveNet set up a single estate-wide solution in two days.</p>
+          <div class="tcard-author">
+            <div class="tcard-avatar" style="background:linear-gradient(135deg,#A78BFA,#6366F1)">FN</div>
+            <div>
+              <div class="tcard-name">Faith N.</div>
+              <div class="tcard-role">Property Manager, Thika Rd</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="contact-section">
+    <div class="contact-wrap">
+      <div class="contact-info">
+        <div class="section-eyebrow">Get In Touch</div>
+        <h2>Let's get you connected.</h2>
+        <p>Fill in the form and our team will reach out within 2 hours on business days to confirm your zone, recommend a plan, and book your installation slot.</p>
+
+        <div class="contact-detail">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div style="font-weight:600; margin-bottom:2px;">Call Us</div>
+            <div style="color:var(--muted); font-size:0.88rem;">+254 700 000 000</div>
+          </div>
+        </div>
+
+        <div class="contact-detail">
+          <div class="contact-icon">✉️</div>
+          <div>
+            <div style="font-weight:600; margin-bottom:2px;">Email Us</div>
+            <div style="color:var(--muted); font-size:0.88rem;">hello@wavenet.co.ke</div>
+          </div>
+        </div>
+
+        <div class="contact-detail">
+          <div class="contact-icon">💬</div>
+          <div>
+            <div style="font-weight:600; margin-bottom:2px;">WhatsApp</div>
+            <div style="color:var(--muted); font-size:0.88rem;">Chat with us directly — fastest response</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fname">First Name</label>
+            <input type="text" id="fname" placeholder="Joy" />
+          </div>
+          <div class="form-group">
+            <label for="lname">Last Name</label>
+            <input type="text" id="lname" placeholder="Mwangi" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" placeholder="+254 7XX XXX XXX" />
+        </div>
+        <div class="form-group">
+          <label for="location">Your Location / Estate</label>
+          <input type="text" id="location" placeholder="e.g. Ruaka, Kenyatta Road Estate" />
+        </div>
+        <div class="form-group">
+          <label for="plan">Plan of Interest</label>
+          <select id="plan">
+            <option value="">Select a plan...</option>
+            <option>Starter — KES 1,500/month</option>
+            <option>Home — KES 3,000/month</option>
+            <option>Business — KES 7,500/month</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="message">Anything else?</label>
+          <textarea id="message" placeholder="e.g. I need internet for a compound of 10 units..."></textarea>
+        </div>
+        <button class="btn-submit" onclick="handleSubmit()">Send My Request →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo">Wave<span style="color:var(--cyan)">Net</span></a>
+        <p>High-speed WiFi distribution for homes, businesses, and communities across Kenya.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#">Home WiFi</a></li>
+          <li><a href="#">Business Internet</a></li>
+          <li><a href="#">Estate Solutions</a></li>
+          <li><a href="#">Coverage Map</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help Centre</a></li>
+          <li><a href="#">Service Status</a></li>
+          <li><a href="#">Billing</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 WaveNet Technologies Ltd. All rights reserved.</span>
+      <div class="footer-bottom-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Fair Use Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Generate coverage dots
+    const grid = document.getElementById('coverageGrid');
+    const states = ['active','active','active','semi','dim','dim'];
+    const delays = Array.from({length:96}, (_,i) => (i * 0.07).toFixed(2));
+
+    for (let i = 0; i < 96; i++) {
+      const dot = document.createElement('div');
+      const state = states[Math.floor(Math.random() * states.length)];
+      const dur = (2 + Math.random() * 3).toFixed(1);
+      dot.className = `c-dot ${state}`;
+      dot.style.setProperty('--d', `${dur}s`);
+      dot.style.setProperty('--delay', `${delays[i]}s`);
+      grid.appendChild(dot);
+    }
+
+    // Form submit feedback
+    function handleSubmit() {
+      const btn = document.querySelector('.btn-submit');
+      btn.textContent = '✓ Request sent! We will call you shortly.';
+      btn.style.background = '#22c55e';
+      btn.style.color = '#fff';
+      btn.disabled = true;
+    }
+
+    // Smooth nav active state on scroll
+    const sections = document.querySelectorAll('section[id], div[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => {
+            link.style.color = link.getAttribute('href') === `#${entry.target.id}` 
+              ? 'var(--cyan)' : '';
+          });
+        }
+      });
+    }, { threshold: 0.4 });
+
+    sections.forEach(s => observer.observe(s));
+  </script>
+</body>
+</html>
