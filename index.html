@@ -775,10 +775,32 @@
     .footer-bottom-links { display: flex; gap: 24px; }
     .footer-bottom-links a { color: var(--muted); text-decoration: none; }
     .footer-bottom-links a:hover { color: var(--cyan); }
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--white);
+      font-size: 1.5rem;
+      cursor: pointer;
+}
 
     /* ── RESPONSIVE ── */
     @media (max-width: 768px) {
-      .nav-links { display: none; }
+  .nav-links { 
+    display: none;
+    flex-direction: column;
+    position: fixed;
+    top: 65px;
+    left: 0;
+    right: 0;
+    background: rgba(10,15,30,0.97);
+    padding: 24px;
+    gap: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-links.open { display: flex; }
+  .hamburger { display: flex; }
+}
 
       .stats-bar { gap: 24px; padding: 40px 5%; }
       .stat-item { border-right: none; border-bottom: 1px solid var(--border); padding: 20px 0; }
@@ -807,6 +829,7 @@
   <!-- NAV -->
   <nav>
     <a href="#" class="nav-logo">Wave<span>Net</span></a>
+    <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">☰</button>
     <ul class="nav-links">
       <li><a href="#how">How It Works</a></li>
       <li><a href="#plans">Plans</a></li>
@@ -876,25 +899,21 @@
       <div class="steps">
         <div class="step">
           <span class="step-num">STEP 01</span>
-          <span class="step-icon">📍</span>
           <h3>Check Your Zone</h3>
           <p>Enter your location or contact us to confirm we serve your area. Coverage is expanding every month.</p>
         </div>
         <div class="step">
           <span class="step-num">STEP 02</span>
-          <span class="step-icon">📦</span>
           <h3>Pick a Plan</h3>
           <p>Choose the speed and data limit that fits your household or business — no hidden fees, ever.</p>
         </div>
         <div class="step">
           <span class="step-num">STEP 03</span>
-          <span class="step-icon">🔧</span>
           <h3>We Install It</h3>
           <p>Our technician arrives within 24 hours, mounts your receiver, and sets everything up. You don't touch a cable.</p>
         </div>
         <div class="step">
           <span class="step-num">STEP 04</span>
-          <span class="step-icon">🚀</span>
           <h3>Go Online</h3>
           <p>Start browsing, streaming, and video calling the same day. Our support team is reachable around the clock.</p>
         </div>
@@ -1043,7 +1062,6 @@
         <p>Fill in the form and our team will reach out within 2 hours on business days to confirm your zone, recommend a plan, and book your installation slot.</p>
 
         <div class="contact-detail">
-          <div class="contact-icon">📞</div>
           <div>
             <div style="font-weight:600; margin-bottom:2px;">Call Us</div>
             <div style="color:var(--muted); font-size:0.88rem;">+254 700 000 000</div>
@@ -1051,7 +1069,6 @@
         </div>
 
         <div class="contact-detail">
-          <div class="contact-icon">✉️</div>
           <div>
             <div style="font-weight:600; margin-bottom:2px;">Email Us</div>
             <div style="color:var(--muted); font-size:0.88rem;">hello@wavenet.co.ke</div>
@@ -1059,7 +1076,6 @@
         </div>
 
         <div class="contact-detail">
-          <div class="contact-icon">💬</div>
           <div>
             <div style="font-weight:600; margin-bottom:2px;">WhatsApp</div>
             <div style="color:var(--muted); font-size:0.88rem;">Chat with us directly — fastest response</div>
@@ -1195,6 +1211,9 @@
     }, { threshold: 0.4 });
 
     sections.forEach(s => observer.observe(s));
+    function toggleMenu() {
+  document.querySelector('.nav-links').classList.toggle('open');
+}
   </script>
 </body>
 </html>

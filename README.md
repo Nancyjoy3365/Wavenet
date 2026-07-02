@@ -4,11 +4,10 @@ A responsive marketing website for a WiFi distribution company, built with pure 
 
 ## Live Demo
 
-[View Site](#) <!-- Replace with your Vercel deployment URL -->
+[View Site](https://wavenet-rho.vercel.app/)
 
 ## Screenshot
-
-<!-- Add a screenshot of your site here -->
+[Click here to view Wavenet's Hero Section](https://github.com/user-attachments/assets/fe0bcb58-bd9f-4f05-8e68-c6ebb56c8be3)
 
 ## Features
 
@@ -51,28 +50,12 @@ Or drag and drop `index.html` into any browser.
 
 ## Deployment
 
-This site is deployed via [Vercel](https://vercel.com). To deploy your own copy:
+This site is deployed via [Vercel](https://vercel.com).
 
-1. Push the project to a GitHub repository
-2. Import the repository on Vercel
-3. Deploy — no build configuration needed
-
-## Customization
-
-All content is in a single `index.html` file. Key things you may want to update:
-
-| What | Where to find it |
-|---|---|
-| Company name | Search for `WaveNet` |
-| Phone number | Search for `+254 700 000 000` |
-| Email address | Search for `hello@wavenet.co.ke` |
-| Pricing | Search for `KES` |
-| Plan names | Search for `Starter`, `Home`, `Business` |
-| Nav link color | `.btn-nav` in the CSS |
 
 ## Author
 
-**Joy** — [GitHub](https://github.com/your-username) · [Portfolio](#)
+**Joy** — [GitHub](https://github.com/Nancyjoy3365) · [Portfolio](#)
 
 ## License
 
